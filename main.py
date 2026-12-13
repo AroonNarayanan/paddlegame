@@ -23,7 +23,7 @@ score = 0
 box_width = 30
 
 led = Pin(7,Pin.OUT)
-button = Pin(10, Pin.IN)
+button = Pin(11, Pin.IN, Pin.PULL_UP)
 pot = ADC(26)
 buzzer = PWM(20)
 
@@ -62,6 +62,8 @@ while True:
     #led.toggle()
     oled.fill(0)
     
+    print(button.value())
+    
     oled.text(str(score),0,0,1)
     
     ballSpeed = min(math.ceil(max(score,1) / 5), 3)
@@ -75,17 +77,18 @@ while True:
     knobVal = pot.read_u16()
     paddleX = int(knobVal / 65535 * (oled_width - box_width))
     oled.fill_rect(paddleX, 55, box_width, 5, 1)
-    
-    if button.value() == 1 and showBall == False and resetCount == 0:
+    #invert if not using pull up resistor
+    if button.value() == 0 and showBall == False and resetCount == 0:
         utime.sleep(0.3)
-        if button.value() == 0:
+        #invert if not using pull up resistor
+        if button.value() == 1:
             showBall = True
             ballY = 0
             ballX = random.randint(0,123)
         else:
             resetCount += 1
-        
-    if button.value() == 1 and resetCount > 0:
+    #invert if not using pull up resistor    
+    if button.value() == 0 and resetCount > 0:
         resetCount += 1
         utime.sleep(0.3)
         
