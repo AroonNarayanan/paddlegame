@@ -62,7 +62,7 @@ while True:
     #led.toggle()
     oled.fill(0)
     
-    print(button.value())
+    #print(button.value())
     
     oled.text(str(score),0,0,1)
     
