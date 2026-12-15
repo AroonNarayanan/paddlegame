@@ -3,6 +3,10 @@ import ssd1306
 import utime
 import random
 import math
+import json
+
+with open("scores.json", "r") as f:
+    savedScores = json.load(f)
 
 i2c = I2C(0, sda=Pin(4), scl=Pin(5))
 
@@ -54,7 +58,19 @@ def reset_sound():
         gliss_note -= 1
     buzzer.duty_u16(0)
     return
-        
+
+def save_score_object():
+    with open("scores.json","w") as f:
+        json.dump(savedScores, f)
+
+def get_and_save_high_score(scoreToSave):
+    print(str(scoreToSave))
+    print(str(savedScores))
+    print("yes")
+    if scoreToSave > savedScores["highScore"]:
+        savedScores["highScore"] = scoreToSave
+        save_score_object()
+    return savedScores["highScore"]
 
 
 resetCount = 0
@@ -65,6 +81,9 @@ while True:
     #print(button.value())
     
     oled.text(str(score),0,0,1)
+    
+    oled.text(str(get_and_save_high_score(score)),60,0,1)
+    
     
     ballSpeed = min(math.ceil(max(score,1) / 5), 3)
     
